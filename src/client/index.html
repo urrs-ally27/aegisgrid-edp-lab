@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AegisGrid Operator Dashboard</title>
+  <style>
+    :root { --bg:#eef2f5; --ink:#14212b; --line:#b8c4cd; --crit:#9c1c14; --ok:#1b6e4a; --focus:#0b5cab; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:1rem/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+    main { max-width:46rem; margin:0 auto; padding:1.5rem 1rem 3rem; }
+    h1 { font-size:1.6rem; margin:0 0 .25rem; }
+    .skip { position:absolute; left:-999px; }
+    .skip:focus { left:1rem; top:1rem; background:#fff; padding:.5rem; z-index:10; }
+    button { font:inherit; min-height:44px; min-width:44px; padding:.4rem 1rem;
+             border:2px solid var(--ink); background:#fff; color:var(--ink); border-radius:4px; cursor:pointer; }
+    button:hover { background:var(--ink); color:#fff; }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    .controls { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.5rem; }
+    .status { min-height:3rem; padding:.75rem 1rem; border-left:6px solid var(--line); background:#fff; }
+    .status[role="alert"] { border-color:var(--crit); }
+    .status[role="status"] { border-color:var(--ok); }
+    .alert-list { list-style:none; padding:0; margin:1rem 0 0; display:grid; gap:.5rem; }
+    .alert { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:.75rem 1rem;
+             background:#fff; border:1px solid var(--line); border-left:6px solid var(--line); }
+    .alert--critical { border-left-color:var(--crit); }
+    .alert__text { flex:1 1 14rem; }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#alerts">Skip to incident list</a>
+  <main>
+    <h1>AegisGrid operations</h1>
+    <p>Simulate sensor incidents and acknowledge them with the keyboard (Enter or Space).</p>
+
+    <div class="controls" role="group" aria-label="Simulate incidents">
+      <button type="button" id="sim-critical">Trigger critical incident</button>
+      <button type="button" id="sim-warning">Trigger warning</button>
+    </div>
+
+    <section id="alerts" aria-label="Incident alerts" tabindex="-1">
+      <div id="alert-root"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { AlertStateModel } from "./AlertStateModel.js";
+    import { IncidentWidget } from "./IncidentWidget.js";
+
+    const model = new AlertStateModel();
+    const widget = new IncidentWidget(model, document.getElementById("alert-root"));
+    let n = 0;
+
+    document.getElementById("sim-critical").addEventListener("click", () =>
+      model.triggerAlert(`INC-${++n}`, "critical", "Water main pressure above limit"));
+    document.getElementById("sim-warning").addEventListener("click", () =>
+      model.triggerAlert(`INC-${++n}`, "warning", "<b>Substation 4</b> temperature rising"));
+
+    addEventListener("pagehide", () => widget.destroy(), { once: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "aegisgrid-edp-lab",
+  "version": "1.0.0",
+  "description": "AegisGrid decoupled incident telemetry & alert system (IT 307 Module IV capstone)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
